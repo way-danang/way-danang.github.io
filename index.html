@@ -97,6 +97,21 @@
   .form-sub b{font-weight:600}
   .form-sub i[data-i]{width:24px;height:24px;flex-basis:24px}
 
+  /* выбор роли */
+  .roles{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--k);margin-top:28px}
+  .role{border:none;border-left:1px solid var(--k);background:var(--w);color:var(--k);
+        font:500 clamp(.72rem,3vw,.86rem) Inter,sans-serif;letter-spacing:.04em;padding:16px 6px;
+        display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:.25s}
+  .role:first-child{border-left:none}
+  @media (hover:hover){ .role:hover{background:#f2f2f2} }
+  .role.active{background:var(--k);color:var(--w)}
+  .role:focus-visible{outline:2px solid var(--k);outline-offset:-5px}
+  .role.active:focus-visible{outline-color:var(--w)}
+  .role i[data-i]{width:22px;height:22px;flex-basis:22px}
+  .role-desc{font-size:.92rem;font-weight:300;margin-top:16px}
+  .role-note{margin-top:12px;padding:10px 0 10px 16px;border-left:2px solid var(--k);
+        font-size:.86rem;font-weight:300;color:#444}
+
   /* форма */
   .field{padding:28px 0;border-bottom:1px solid var(--l)}
   .q{display:flex;align-items:center;gap:12px;font-weight:500;font-size:1rem;transition:color .2s}
@@ -146,7 +161,10 @@
   .done{display:none;text-align:center;padding:60px 0 40px}
   .done svg{width:140px;margin-bottom:32px}
   .done h2{font-family:Unbounded,sans-serif;font-weight:300;font-size:2rem;margin-bottom:12px}
-  .done p{color:var(--g);font-weight:300}
+  .done p{color:var(--g);font-weight:300;max-width:460px;margin:0 auto}
+  .again{margin-top:28px;background:none;border:none;border-bottom:1px solid var(--k);
+       font:400 .88rem Inter,sans-serif;color:var(--k);cursor:pointer;padding-bottom:1px;transition:opacity .2s}
+  .again:hover{opacity:.55}
 
   /* контакт организатора */
   .ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;
@@ -234,17 +252,37 @@
     <h2 class="form-title" data-t="formTitle"></h2>
     <p class="form-sub"><i data-i="clock"></i><b data-t="formTime"></b></p>
 
+    <!-- выбор роли -->
+    <div id="roleBox">
+      <div class="roles" id="roles">
+        <button type="button" class="role" data-role="artist"><i data-i="artist"></i><span data-t="roleArtist"></span></button>
+        <button type="button" class="role" data-role="help"><i data-i="help"></i><span data-t="roleHelp"></span></button>
+        <button type="button" class="role" data-role="partner"><i data-i="partner"></i><span data-t="rolePartner"></span></button>
+      </div>
+      <p class="role-desc" data-t="roleDesc"></p>
+      <p class="role-note" id="roleNote" data-t="roleNote"></p>
+    </div>
+
     <form id="form" novalidate>
       <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off">
 
-      <div class="field">
-        <div class="q"><span class="num">01</span><label for="name" data-t="name"></label></div>
+      <!-- ПАРТНЁР: организация -->
+      <div class="field" data-roles="partner">
+        <div class="q"><span class="num"></span><label for="org" data-t="org"></label></div>
+        <div class="in"><input type="text" id="org" data-ph="orgPh"></div>
+        <div class="err" id="errOrg" data-t="errOrg"></div>
+      </div>
+
+      <!-- ВСЕ: имя -->
+      <div class="field" data-roles="artist help partner">
+        <div class="q"><span class="num"></span><label for="name" data-t="name"></label></div>
         <div class="in"><input type="text" id="name" data-ph="namePh"></div>
         <div class="err" id="errName" data-t="errName"></div>
       </div>
 
-      <div class="field">
-        <div class="q"><span class="num">02</span><span data-t="contacts"></span></div>
+      <!-- ВСЕ: контакты -->
+      <div class="field" data-roles="artist help partner">
+        <div class="q"><span class="num"></span><span data-t="contacts"></span></div>
         <p class="hint" data-t="contactsHint"></p>
         <div class="in">
           <div class="row"><i data-i="tg"></i><input type="text" id="telegram" placeholder="Telegram — @username"></div>
@@ -256,33 +294,78 @@
         <div class="err" id="errEmail" data-t="errEmail"></div>
       </div>
 
-      <div class="field">
-        <div class="q"><span class="num">03</span><label for="portfolio" data-t="portfolio"></label></div>
+      <!-- ПАРТНЁР: тип -->
+      <div class="field" data-roles="partner">
+        <div class="q"><span class="num"></span><span data-t="partnerType"></span></div>
+        <p class="hint" data-t="chaptersHint"></p>
+        <div class="in chips" id="partnerType"></div>
+      </div>
+
+      <!-- ПАРТНЁР: чем поможет -->
+      <div class="field" data-roles="partner">
+        <div class="q"><span class="num"></span><label for="offer" data-t="offer"></label></div>
+        <div class="in"><textarea id="offer" data-ph="offerPh"></textarea></div>
+        <div class="err" id="errOffer" data-t="errOffer"></div>
+      </div>
+
+      <!-- ПОМОЩЬ: чем поможет -->
+      <div class="field" data-roles="help">
+        <div class="q"><span class="num"></span><span data-t="helpWhat"></span></div>
+        <p class="hint" data-t="chaptersHint"></p>
+        <div class="in chips" id="helpWhat"></div>
+        <div class="in" style="margin-top:10px"><input type="text" id="helpOther" data-ph="helpOtherPh"></div>
+        <div class="err" id="errHelp" data-t="errChoose"></div>
+      </div>
+
+      <!-- ПОМОЩЬ: когда -->
+      <div class="field" data-roles="help">
+        <div class="q"><span class="num"></span><span data-t="helpWhen"></span></div>
+        <p class="hint" data-t="chaptersHint"></p>
+        <div class="in chips" id="helpWhen"></div>
+      </div>
+
+      <!-- ПОМОЩЬ: где -->
+      <div class="field" data-roles="help">
+        <div class="q"><span class="num"></span><span data-t="helpWhere"></span></div>
+        <div class="in chips" id="helpWhere"></div>
+      </div>
+
+      <!-- ПОМОЩЬ: языки -->
+      <div class="field" data-roles="help">
+        <div class="q"><span class="num"></span><span data-t="helpLangs"></span></div>
+        <p class="hint" data-t="chaptersHint"></p>
+        <div class="in chips" id="helpLangs"></div>
+      </div>
+
+      <!-- ВСЕ: ссылки / портфолио -->
+      <div class="field" data-roles="artist help partner">
+        <div class="q"><span class="num"></span><label for="portfolio" data-t="portfolio"></label></div>
         <p class="hint" data-t="portfolioHint"></p>
         <div class="in"><input type="text" id="portfolio" placeholder="https://"></div>
       </div>
 
-      <div class="field">
-        <div class="q"><span class="num">04</span><span data-t="medium"></span></div>
+      <!-- ХУДОЖНИК -->
+      <div class="field" data-roles="artist">
+        <div class="q"><span class="num"></span><span data-t="medium"></span></div>
         <p class="hint" data-t="chaptersHint"></p>
         <div class="in chips" id="medium"></div>
         <div class="in" style="margin-top:10px"><input type="text" id="mediumOther" data-ph="mediumOtherPh"></div>
         <div class="err" id="errMedium" data-t="errChoose"></div>
       </div>
 
-      <div class="field">
-        <div class="q"><span class="num">05</span><span data-t="chapters"></span></div>
+      <div class="field" data-roles="artist">
+        <div class="q"><span class="num"></span><span data-t="chapters"></span></div>
         <p class="hint" data-t="chaptersHint"></p>
         <div class="in chips" id="chapters"></div>
       </div>
 
-      <div class="field">
-        <div class="q"><span class="num">06</span><span data-t="work"></span></div>
+      <div class="field" data-roles="artist">
+        <div class="q"><span class="num"></span><span data-t="work"></span></div>
         <div class="in chips" id="work"></div>
       </div>
 
-      <div class="field">
-        <div class="q"><span class="num">07</span><span data-t="join"></span></div>
+      <div class="field" data-roles="artist">
+        <div class="q"><span class="num"></span><span data-t="join"></span></div>
         <p class="hint" data-t="chaptersHint"></p>
         <div class="in chips" id="join"></div>
         <div class="err" id="errJoin" data-t="errChoose"></div>
@@ -290,8 +373,9 @@
         <p class="note" data-t="onlineNote"></p>
       </div>
 
-      <div class="field">
-        <div class="q"><span class="num">08</span><label for="other" data-t="other"></label></div>
+      <!-- ВСЕ: комментарий -->
+      <div class="field" data-roles="artist help partner">
+        <div class="q"><span class="num"></span><label for="other" data-t="other"></label></div>
         <div class="in"><textarea id="other" data-ph="otherPh"></textarea></div>
       </div>
 
@@ -309,6 +393,7 @@
       </svg>
       <h2 data-t="doneTitle"></h2>
       <p data-t="doneText"></p>
+      <button type="button" class="again" id="again" data-t="again"></button>
     </div>
 
     <!-- вопросы организатору -->
@@ -337,7 +422,11 @@ const I = {
   down: '<path d="M12 4v16"/><path d="m6 14 6 6 6-6"/>',
   arrow:'<path d="M4 12h16"/><path d="m14 6 6 6-6 6"/>',
   left: '<path d="M20 12H4"/><path d="m10 6-6 6 6 6"/>',
-  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  // роли
+  artist: '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.6-1-2.7 0-1 .9-1.5 2-1.5h2.2A3.8 3.8 0 0 0 21 11.2C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7" r="1" fill="currentColor"/>',
+  help:   '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+  partner:'<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'
 };
 
 // иконки девяти глав (+ «пока не знаю»)
@@ -364,12 +453,24 @@ const T = {
     about2:"Выставка пройдёт в Дананге, а участвовать можно из любой точки мира. Живёте здесь — приносите работу сами. Хотите приехать — будем рады видеть вас на открытии. Далеко — пришлите работу онлайн: мы напечатаем её здесь и включим в экспозицию.",
     about3:"Подойдёт любой вид искусства и любой опыт. Каждый выбирает главу, которая ему ближе, и рассказывает её своим языком — готовой работой или новой.",
     stepsHint:"Нажмите на главу, чтобы узнать её смысл",
-    status:"Площадки и дат пока нет — сейчас мы собираем художников.",
+    status:"Площадки и дат пока нет — сейчас мы собираем художников, команду и партнёров.",
     formLabel:"Участие",
     formTitle:"Анкета участника", formTime:"2 минуты",
+
+    roleArtist:"Художник", roleHelp:"Хочу помочь", rolePartner:"Партнёр",
+
+    org:"Организация *", orgPh:"Название площадки, компании или проекта",
     name:"Имя *", namePh:"Как к вам обращаться",
     contacts:"Контакты *", contactsHint:"Хотя бы один — как вам удобнее",
     waPh:"WhatsApp — +код страны …",
+    partnerType:"Кто вы?",
+    offer:"Чем можете поддержать выставку? *",
+    offerPh:"Например: зал на пару недель, печать работ со скидкой, напитки на открытие, анонс в вашем блоге",
+    helpWhat:"Чем можете помочь? *",
+    helpOtherPh:"Другое — напишите, если вашего варианта нет",
+    helpWhen:"Когда готовы подключиться?",
+    helpWhere:"Где вы находитесь?",
+    helpLangs:"Какими языками владеете?",
     portfolio:"Портфолио или ссылки (при наличии)", portfolioHint:"Сайт, Behance, Google Drive — если работ нет в Instagram",
     medium:"В чём вы работаете? *",
     mediumOtherPh:"Другое — напишите, если вашего вида нет в списке",
@@ -378,17 +479,47 @@ const T = {
     join:"Как вы будете участвовать? *",
     cityPh:"Город и страна, если вы не в Дананге",
     onlineNote:"Для онлайн-участия понадобится файл в высоком разрешении — мы напишем, как его передать. Скульптуру, инсталляцию и другие объёмные работы обсудим отдельно.",
-    other:"Что-то ещё?", otherPh:"Идеи, вопросы, знакомые площадки, желание помочь с организацией",
+    other:"Что-то ещё?", otherPh:"Идеи, вопросы, пожелания",
     submit:"Отправить", sending:"Отправляем…",
+    errOrg:"Укажите название", errOffer:"Расскажите, чем можете помочь",
     errName:"Укажите имя", errContact:"Нужен хотя бы один контакт", errEmail:"Проверьте адрес почты",
     errChoose:"Выберите вариант",
     errCheck:"Заполните поля, отмеченные красным",
-    errSend:"Не получилось отправить. Попробуйте ещё раз или напишите мне в Instagram.",
+    errSend:"Не получилось отправить. Попробуйте ещё раз или напишите нам в Instagram.",
     errActivate:"Форма ещё не активирована. На почту организатора пришло письмо от FormSubmit — нужно нажать в нём «Activate Form» и отправить анкету снова.",
-    doneTitle:"Спасибо", doneText:"Анкета получена. Я напишу вам, когда появятся новости о площадке и датах.",
+    doneTitle:"Спасибо!",
+    doneText:"Анкета получена. Мы свяжемся с вами, чтобы обсудить детали участия.",
+    again:"Заполнить ещё одну анкету",
     ask:"Есть вопросы? Пишите в Instagram",
     footer:"Путь · Дананг",
-    mediumOpts:["Графика и рисунок","Иллюстрация","Фотография","Цифровое искусство","Скульптура","Инсталляция","Керамика","Текстиль и вышивка","Коллаж","Смешанная техника","Печатная графика","Каллиграфия","Мозаика и витраж","Стрит-арт","Видеоарт","Анимация","Перформанс","Звуковое искусство","Световое искусство"],
+
+    // тексты, которые меняются в зависимости от роли
+    byRole:{
+      artist:{
+        roleDesc:"Покажите свою работу в одной из девяти глав — из Дананга или онлайн из любой точки мира.",
+        roleNote:"",
+        doneText:"Анкета получена. Мы свяжемся с вами, чтобы обсудить детали участия. Площадки и дат пока нет — когда они появятся, вы узнаете об этом одними из первых."
+      },
+      help:{
+        roleDesc:"Станьте частью команды: поиск площадки, фото и видео, монтаж, соцсети, перевод и многое другое.",
+        roleNote:"Вся команда работает на добровольной основе, без оплаты. Помогать можно столько, сколько позволяет время: даже один вечер — уже вклад.",
+        portfolio:"Ссылки на ваши работы (при наличии)",
+        portfolioHint:"Например, портфолио, если вы фотограф, дизайнер или ведёте соцсети",
+        otherPh:"Опыт, идеи, сколько времени готовы уделять",
+        doneText:"Спасибо, что хотите помочь. Мы свяжемся с вами, чтобы обсудить детали: какие задачи вам ближе и сколько времени вы готовы уделять."
+      },
+      partner:{
+        roleDesc:"Площадки, кафе, типографии, медиа и все, кто готов поддержать выставку.",
+        roleNote:"Выставка некоммерческая, её делают волонтёры. Взамен мы с радостью расскажем о вас: упоминание на сайте, в соцсетях и на самой выставке.",
+        name:"Контактное лицо *",
+        portfolio:"Сайт или Instagram",
+        portfolioHint:"Чтобы мы могли познакомиться с вами поближе",
+        otherPh:"Условия, сроки, вопросы",
+        doneText:"Заявка получена. Мы свяжемся с вами, чтобы обсудить детали и формат сотрудничества."
+      }
+    },
+
+    mediumOpts:["Живопись","Графика и рисунок","Иллюстрация","Фотография","Цифровое искусство","Скульптура","Инсталляция","Керамика","Текстиль и вышивка","Коллаж","Смешанная техника","Печатная графика","Каллиграфия","Мозаика и витраж","Стрит-арт","Видеоарт","Анимация","Перформанс","Звуковое искусство","Световое искусство"],
     chaptersOpts:["Замысел","Целостность","Разлом","Одиночество","Поиск","Дно","Прозрение","Возвращение","Зеркало","Пока не знаю"],
     meanings:[
       "Всё начинается не с первого шага, а раньше — с замысла. Человек задуман не случайно: у его жизни есть исток, смысл и цель ещё до того, как он о них узнает.",
@@ -402,7 +533,12 @@ const T = {
       "Глава без готового ответа. Зритель видит в ней себя и свой путь: где на этой линии сейчас я?"
     ],
     workOpts:["Готовая","Новая","Пока не знаю"],
-    joinOpts:["Я в Дананге","Приеду на выставку","Пришлю работу онлайн"]
+    joinOpts:["Я в Дананге","Приеду на выставку","Пришлю работу онлайн"],
+    helpOpts:["Поиск площадки","Кураторство","Фото и видео","Печать и оформление","Монтаж и развеска","Соцсети и тексты","Дизайн","Перевод","Поиск партнёров","День открытия"],
+    whenOpts:["Уже сейчас","Ближе к выставке","Только в день открытия"],
+    whereOpts:["Я в Дананге","Могу помогать удалённо"],
+    langOpts:["Русский","Английский","Вьетнамский","Другой"],
+    partnerOpts:["Площадка или галерея","Кафе или ресторан","Отель или коворкинг","Типография","Арт-материалы","Медиа или блог","Спонсор","Другое"]
   },
   en:{
     title:"The Way", subtitle:"An exhibition in nine chapters · Da Nang", cta:"Take part",
@@ -412,12 +548,24 @@ const T = {
     about2:"The exhibition takes place in Da Nang, but you can take part from anywhere in the world. Live here? Bring your work in person. Want to travel? We'd love to see you at the opening. Far away? Send your work online — we'll print it here and include it in the show.",
     about3:"Any art form, any level of experience. Each artist picks the chapter closest to them and tells it in their own language — with an existing piece or a new one.",
     stepsHint:"Tap a chapter to see what it means",
-    status:"No venue or dates yet — we're gathering artists first.",
+    status:"No venue or dates yet — right now we're gathering artists, a team and partners.",
     formLabel:"Take part",
-    formTitle:"Artist form", formTime:"2 minutes",
+    formTitle:"Participant form", formTime:"2 minutes",
+
+    roleArtist:"Artist", roleHelp:"Help out", rolePartner:"Partner",
+
+    org:"Organisation *", orgPh:"Name of your venue, company or project",
     name:"Name *", namePh:"What should we call you?",
     contacts:"Contacts *", contactsHint:"At least one — whatever suits you",
     waPh:"WhatsApp — +country code …",
+    partnerType:"What kind of partner are you?",
+    offer:"How could you support the show? *",
+    offerPh:"E.g. a space for a couple of weeks, discounted printing, drinks for the opening, a post on your blog",
+    helpWhat:"How could you help? *",
+    helpOtherPh:"Other — tell us if yours isn't listed",
+    helpWhen:"When can you join in?",
+    helpWhere:"Where are you based?",
+    helpLangs:"Which languages do you speak?",
     portfolio:"Portfolio or links (if you have any)", portfolioHint:"Website, Behance, Google Drive — if your work isn't on Instagram",
     medium:"What do you work in? *",
     mediumOtherPh:"Other — tell us if yours isn't listed",
@@ -426,16 +574,45 @@ const T = {
     join:"How will you take part? *",
     cityPh:"City and country, if you're not in Da Nang",
     onlineNote:"To take part online, we'll need a high-resolution file — we'll tell you how to send it. Sculpture, installation and other 3D work we'll discuss individually.",
-    other:"Anything else?", otherPh:"Ideas, questions, venue contacts, or if you'd like to help organise",
+    other:"Anything else?", otherPh:"Ideas, questions, wishes",
     submit:"Send", sending:"Sending…",
+    errOrg:"Please enter a name", errOffer:"Please tell us how you could help",
     errName:"Please enter your name", errContact:"Please add at least one contact", errEmail:"Please check your email address",
     errChoose:"Please choose an option",
     errCheck:"Please fill in the fields marked in red",
-    errSend:"Something went wrong. Please try again or message me on Instagram.",
+    errSend:"Something went wrong. Please try again or message us on Instagram.",
     errActivate:"The form isn't activated yet. The organizer has received an email from FormSubmit — click “Activate Form” in it and send the form again.",
-    doneTitle:"Thank you", doneText:"Your answers are in. I'll get in touch once there's news about the venue and dates.",
-    ask:"Questions? Message me on Instagram",
+    doneTitle:"Thank you!",
+    doneText:"Your form is in. We'll get in touch to discuss the details.",
+    again:"Fill in another form",
+    ask:"Questions? Message us on Instagram",
     footer:"The Way · Da Nang",
+
+    byRole:{
+      artist:{
+        roleDesc:"Show your work in one of the nine chapters — in Da Nang or online from anywhere in the world.",
+        roleNote:"",
+        doneText:"Your form is in. We'll get in touch to discuss the details of your participation. There's no venue or dates yet — you'll be among the first to know when there are."
+      },
+      help:{
+        roleDesc:"Join the team: finding a venue, photo and video, installation, social media, translation and more.",
+        roleNote:"The whole team works on a voluntary basis, unpaid. Help as much as your time allows — even one evening makes a difference.",
+        portfolio:"Links to your work (if you have any)",
+        portfolioHint:"For example, a portfolio if you're a photographer, designer or run social media",
+        otherPh:"Experience, ideas, how much time you can give",
+        doneText:"Thank you for offering to help. We'll get in touch to discuss the details: which tasks suit you best and how much time you'd like to give."
+      },
+      partner:{
+        roleDesc:"Venues, cafés, print shops, media — anyone ready to support the exhibition.",
+        roleNote:"The exhibition is non-profit and run by volunteers. In return, we'll gladly feature you: a mention on the website, on social media and at the show itself.",
+        name:"Contact person *",
+        portfolio:"Website or Instagram",
+        portfolioHint:"So we can get to know you better",
+        otherPh:"Terms, timing, questions",
+        doneText:"Your request is in. We'll get in touch to discuss the details and how we could work together."
+      }
+    },
+
     mediumOpts:["Painting","Drawing & graphics","Illustration","Photography","Digital art","Sculpture","Installation","Ceramics","Textile & embroidery","Collage","Mixed media","Printmaking","Calligraphy","Mosaic & stained glass","Street art","Video art","Animation","Performance","Sound art","Light art"],
     chaptersOpts:["Purpose","Wholeness","Brokenness","Loneliness","Searching","Rock bottom","Awakening","Homecoming","Mirror","Not sure yet"],
     meanings:[
@@ -450,15 +627,27 @@ const T = {
       "A chapter without a ready answer. Viewers see themselves and their own path in it: where am I on this line right now?"
     ],
     workOpts:["Existing","New","Not sure yet"],
-    joinOpts:["I'm in Da Nang","I'll travel to the show","I'll send my work online"]
+    joinOpts:["I'm in Da Nang","I'll travel to the show","I'll send my work online"],
+    helpOpts:["Finding a venue","Curating","Photo & video","Printing & framing","Installation & hanging","Social media & texts","Design","Translation","Finding partners","Opening day"],
+    whenOpts:["Right now","Closer to the show","Opening day only"],
+    whereOpts:["I'm in Da Nang","I can help remotely"],
+    langOpts:["Russian","English","Vietnamese","Other"],
+    partnerOpts:["Venue or gallery","Café or restaurant","Hotel or coworking","Print shop","Art supplies","Media or blog","Sponsor","Other"]
   }
 };
 
 /* ---------- отрисовка ---------- */
 let lang = "ru";
+let role = "artist";
 let current = 0;
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
+
+// текст с учётом выбранной роли
+const tr = k => {
+  const o = T[lang].byRole[role];
+  return (o && k in o) ? o[k] : T[lang][k];
+};
 
 document.querySelectorAll("[data-i]").forEach(el => el.innerHTML = ico(I[el.dataset.i]));
 
@@ -503,22 +692,45 @@ $("steps").addEventListener("click", e => {
 $("prev").addEventListener("click", () => { current = (current + 8) % 9; showDetail(); });
 $("next").addEventListener("click", () => { current = (current + 1) % 9; showDetail(); });
 
+// показываем только поля выбранной роли и перенумеровываем их
+function applyRole(){
+  let n = 0;
+  document.querySelectorAll("#form .field").forEach(f => {
+    f.hidden = !f.dataset.roles.split(" ").includes(role);
+    if (!f.hidden) f.querySelector(".num").textContent = pad(++n);
+  });
+  document.querySelectorAll(".role").forEach(b => {
+    b.classList.toggle("active", b.dataset.role === role);
+    b.setAttribute("aria-pressed", b.dataset.role === role);
+  });
+  $("roleNote").hidden = !tr("roleNote");
+}
+
 function render(){
   document.documentElement.lang = lang;
   document.title = lang === "ru" ? "Путь — выставка в Дананге" : "The Way — exhibition in Da Nang";
-  document.querySelectorAll("[data-t]").forEach(el => el.textContent = T[lang][el.dataset.t]);
-  document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = T[lang][el.dataset.ph]);
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = tr(el.dataset.t));
+  document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = tr(el.dataset.ph));
   buildChaptersBlock();
   showDetail();
   buildChips("medium", "mediumOpts", "checkbox");
   buildChips("chapters", "chaptersOpts", "checkbox", CH);
   buildChips("work", "workOpts", "radio");
   buildChips("join", "joinOpts", "checkbox");
+  buildChips("helpWhat", "helpOpts", "checkbox");
+  buildChips("helpWhen", "whenOpts", "checkbox");
+  buildChips("helpWhere", "whereOpts", "radio");
+  buildChips("helpLangs", "langOpts", "checkbox");
+  buildChips("partnerType", "partnerOpts", "checkbox");
+  applyRole();
   document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
 }
 
 document.querySelectorAll(".lang button").forEach(b =>
   b.addEventListener("click", () => { lang = b.dataset.lang; render(); })
+);
+document.querySelectorAll(".role").forEach(b =>
+  b.addEventListener("click", () => { role = b.dataset.role; render(); recheck(); })
 );
 
 // плавное появление секций
@@ -534,26 +746,33 @@ const show = (id, on) => $(id).style.display = on ? "block" : "none";
 
 // какие поля подсвечивать красным при каждой ошибке
 const BAD = {
+  errOrg:     ["org"],
   errName:    ["name"],
   errContact: ["telegram", "whatsapp", "instagram", "email"],
   errEmail:   ["email"],
+  errOffer:   ["offer"],
+  errHelp:    ["helpWhat", "helpOther"],
   errMedium:  ["medium", "mediumOther"],
   errJoin:    ["join"]
 };
 // куда ставить курсор при ошибке (для кнопок-вариантов — только прокрутка)
-const FOCUS = { errName: "name", errContact: "telegram", errEmail: "email" };
+const FOCUS = { errOrg: "org", errName: "name", errContact: "telegram", errEmail: "email", errOffer: "offer" };
 
 const active = {};   // какие ошибки сейчас показаны
 let tried = false;   // нажимали ли уже «Отправить»
 
 function validate(){
+  const is = r => role === r;
   const hasContact = ["telegram","whatsapp","instagram","email"].some(id => val(id));
   return {
-    errName: !val("name"),
+    errOrg:     is("partner") && !val("org"),
+    errName:    !val("name"),
     errContact: !hasContact,
-    errEmail: !!val("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email")),
-    errMedium: picked("medium").length === 0 && !val("mediumOther"),
-    errJoin: picked("join").length === 0
+    errEmail:   !!val("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email")),
+    errOffer:   is("partner") && !val("offer"),
+    errHelp:    is("help") && picked("helpWhat").length === 0 && !val("helpOther"),
+    errMedium:  is("artist") && picked("medium").length === 0 && !val("mediumOther"),
+    errJoin:    is("artist") && picked("join").length === 0
   };
 }
 
@@ -571,7 +790,7 @@ function paint(){
   show("checkErr", Object.values(active).some(Boolean));
 }
 
-// убираем красный, как только поле заполнили
+// убираем красный, как только поле заполнили (или сменили роль)
 function recheck(){
   if (!tried) return;
   const now = validate();
@@ -582,6 +801,65 @@ $("form").addEventListener("input", recheck);
 $("form").addEventListener("change", recheck);
 
 /* ---------- отправка ---------- */
+const ROLE_NAME = { artist: "Художник", help: "Помощь", partner: "Партнёр" };
+
+function collect(){
+  const data = {
+    _subject: `Анкета «Путь» — ${ROLE_NAME[role]}: ` + (role === "partner" ? val("org") : val("name")),
+    _template: "table",
+    _captcha: "false",
+    "Роль": ROLE_NAME[role]
+  };
+  if (role === "partner") data["Организация"] = val("org");
+  data[role === "partner" ? "Контактное лицо" : "Имя"] = val("name");
+  Object.assign(data, {
+    "Telegram": val("telegram"),
+    "WhatsApp": val("whatsapp"),
+    "Instagram": val("instagram"),
+    "email": val("email")
+  });
+
+  if (role === "artist"){
+    const media = picked("medium");
+    if (val("mediumOther")) media.push("Другое: " + val("mediumOther"));
+    Object.assign(data, {
+      "Портфолио": val("portfolio"),
+      "Вид искусства": media.join(", "),
+      "Главы": picked("chapters").join(", "),
+      "Работа": picked("work").join(""),
+      "Участие": picked("join").join(", "),
+      "Город / страна": val("city")
+    });
+  }
+  if (role === "help"){
+    const what = picked("helpWhat");
+    if (val("helpOther")) what.push("Другое: " + val("helpOther"));
+    Object.assign(data, {
+      "Чем поможет": what.join(", "),
+      "Когда": picked("helpWhen").join(", "),
+      "Где": picked("helpWhere").join(""),
+      "Языки": picked("helpLangs").join(", "),
+      "Ссылки": val("portfolio")
+    });
+  }
+  if (role === "partner"){
+    Object.assign(data, {
+      "Тип": picked("partnerType").join(", "),
+      "Чем может помочь": val("offer"),
+      "Сайт / Instagram": val("portfolio")
+    });
+  }
+  data["Комментарий"] = val("other");
+  data["Язык анкеты"] = lang.toUpperCase();
+  return data;
+}
+
+function showDone(){
+  $("form").style.display = "none";
+  $("roleBox").hidden = true;
+  show("done", true);
+}
+
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
   tried = true;
@@ -599,29 +877,9 @@ $("form").addEventListener("submit", async e => {
   }
 
   // защита от спам-ботов
-  if (document.querySelector('[name="_gotcha"]').value){ $("form").style.display = "none"; show("done", true); return; }
+  if (document.querySelector('[name="_gotcha"]').value){ showDone(); return; }
 
-  const media = picked("medium");
-  if (val("mediumOther")) media.push("Другое: " + val("mediumOther"));
-
-  const data = {
-    _subject: "Анкета «Путь»: " + val("name"),
-    _template: "table",
-    _captcha: "false",
-    "Имя": val("name"),
-    "Telegram": val("telegram"),
-    "WhatsApp": val("whatsapp"),
-    "Instagram": val("instagram"),
-    "email": val("email"),
-    "Портфолио": val("portfolio"),
-    "Вид искусства": media.join(", "),
-    "Главы": picked("chapters").join(", "),
-    "Работа": picked("work").join(""),
-    "Участие": picked("join").join(", "),
-    "Город / страна": val("city"),
-    "Комментарий": val("other"),
-    "Язык анкеты": lang.toUpperCase()
-  };
+  const data = collect();
 
   const btn = $("submitBtn"), label = btn.querySelector("span");
   btn.disabled = true; label.textContent = T[lang].sending;
@@ -642,14 +900,25 @@ $("form").addEventListener("submit", async e => {
     console.log("Ошибка отправки:", err);
   }
 
+  btn.disabled = false; label.textContent = T[lang].submit;
   if (result === "ok"){
-    $("form").style.display = "none";
-    show("done", true);
+    showDone();
     $("form-section").scrollIntoView({behavior:"smooth"});
   } else {
     show(result === "activate" ? "activateErr" : "sendErr", true);
-    btn.disabled = false; label.textContent = T[lang].submit;
   }
+});
+
+// «Заполнить ещё одну анкету»
+$("again").addEventListener("click", () => {
+  $("form").reset();
+  tried = false;
+  Object.keys(active).forEach(k => active[k] = false);
+  paint();
+  show("done", false);
+  $("form").style.display = "";
+  $("roleBox").hidden = false;
+  $("form-section").scrollIntoView({behavior:"smooth"});
 });
 
 render();
