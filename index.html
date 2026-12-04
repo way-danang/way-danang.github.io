@@ -382,7 +382,6 @@
       <button class="submit" type="submit" id="submitBtn"><span data-t="submit"></span><i data-i="arrow"></i></button>
       <p class="send-err" id="checkErr" data-t="errCheck"></p>
       <p class="send-err" id="sendErr" data-t="errSend"></p>
-      <p class="send-err" id="activateErr" data-t="errActivate"></p>
     </form>
 
     <div class="done" id="done">
@@ -408,8 +407,8 @@
 </div>
 
 <script>
-// Анкеты приходят на эту почту (через FormSubmit)
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/sashaharshstuff@gmail.com";
+// Анкеты приходят через Formspree (почта в коде не указана)
+const FORM_ENDPOINT = "https://formspree.io/f/xwlberoy";
 
 /* ---------- иконки ---------- */
 const ico = inner => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
@@ -480,13 +479,12 @@ const T = {
     cityPh:"Город и страна, если вы не в Дананге",
     onlineNote:"Для онлайн-участия понадобится файл в высоком разрешении — мы напишем, как его передать. Скульптуру, инсталляцию и другие объёмные работы обсудим отдельно.",
     other:"Что-то ещё?", otherPh:"Идеи, вопросы, помощь в организации",
-    submit:"Отправить", sending:"Отправляем…",
+    submit:"Отправить", sending:"Отправляем…", retrying:"Пробуем ещё раз…",
     errOrg:"Укажите название", errOffer:"Расскажите, чем можете помочь",
     errName:"Укажите имя", errContact:"Нужен хотя бы один контакт", errEmail:"Проверьте адрес почты",
     errChoose:"Выберите вариант",
     errCheck:"Заполните поля, отмеченные красным",
-    errSend:"Не получилось отправить. Попробуйте ещё раз или напишите нам в Instagram.",
-    errActivate:"Форма ещё не активирована. На почту организатора пришло письмо от FormSubmit — нужно нажать в нём «Activate Form» и отправить анкету снова.",
+    errSend:"Не получилось отправить. Проверьте интернет и попробуйте ещё раз или напишите нам в Instagram.",
     doneTitle:"Спасибо!",
     doneText:"Анкета получена. Мы свяжемся с вами, чтобы обсудить детали участия.",
     again:"Заполнить ещё одну анкету",
@@ -575,13 +573,12 @@ const T = {
     cityPh:"City and country, if you're not in Da Nang",
     onlineNote:"To take part online, we'll need a high-resolution file — we'll tell you how to send it. Sculpture, installation and other 3D work we'll discuss individually.",
     other:"Anything else?", otherPh:"Ideas, questions, wishes",
-    submit:"Send", sending:"Sending…",
+    submit:"Send", sending:"Sending…", retrying:"Trying again…",
     errOrg:"Please enter a name", errOffer:"Please tell us how you could help",
     errName:"Please enter your name", errContact:"Please add at least one contact", errEmail:"Please check your email address",
     errChoose:"Please choose an option",
     errCheck:"Please fill in the fields marked in red",
-    errSend:"Something went wrong. Please try again or message us on Instagram.",
-    errActivate:"The form isn't activated yet. The organizer has received an email from FormSubmit — click “Activate Form” in it and send the form again.",
+    errSend:"Something went wrong. Please check your connection and try again, or message us on Instagram.",
     doneTitle:"Thank you!",
     doneText:"Your form is in. We'll get in touch to discuss the details.",
     again:"Fill in another form",
@@ -592,7 +589,7 @@ const T = {
       artist:{
         roleDesc:"Show your work in one of the nine chapters — in Da Nang or online from anywhere in the world.",
         roleNote:"",
-        doneText:"Your form is in. We'll get in touch to discuss the details of your participation. There's no venue or dates yet — you'll be among the first to know when there are."
+        doneText:"Your form is in. We'll get in touch to discuss the details of your participation."
       },
       help:{
         roleDesc:"Join the team: finding a venue, photo and video, installation, social media, translation and more.",
@@ -613,7 +610,8 @@ const T = {
       }
     },
 
-    mediumOpts:["Painting","Drawing & graphics","Illustration","Photography","Digital art","Sculpture","Installation","Ceramics","Textile & embroidery","Collage","Mixed media","Printmaking","Calligraphy","Mosaic & stained glass","Street art","Video art","Animation","Performance","Sound art","Light art"],
+    // тот же порядок и количество, что в русской версии
+    mediumOpts:["Painting","Drawing & graphics","Illustration","Photography","Sculpture","Installation","Ceramics","Textile & embroidery","Collage","Mixed media","Printmaking","Street art"],
     chaptersOpts:["Purpose","Wholeness","Brokenness","Loneliness","Searching","Rock bottom","Awakening","Homecoming","Mirror","Not sure yet"],
     meanings:[
       "It all begins before the first step — with a purpose. No one is an accident: every life has a source, a meaning and a direction long before we discover them.",
@@ -709,8 +707,8 @@ function applyRole(){
 function render(){
   document.documentElement.lang = lang;
   document.title = lang === "ru" ? "Путь — выставка в Дананге" : "The Way — exhibition in Da Nang";
-  document.querySelectorAll("[data-t]").forEach(el => el.textContent = tr(el.dataset.t));
-  document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = tr(el.dataset.ph));
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = tr(el.dataset.t) || "");
+  document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = tr(el.dataset.ph) || "");
   buildChaptersBlock();
   showDetail();
   buildChips("medium", "mediumOpts", "checkbox");
@@ -742,7 +740,7 @@ document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 /* ---------- проверка полей ---------- */
 const val = id => $(id).value.trim();
 const picked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
-const show = (id, on) => $(id).style.display = on ? "block" : "none";
+const show = (id, on) => { const el = $(id); if (el) el.style.display = on ? "block" : "none"; };
 
 // какие поля подсвечивать красным при каждой ошибке
 const BAD = {
@@ -806,8 +804,6 @@ const ROLE_NAME = { artist: "Художник", help: "Помощь", partner: "
 function collect(){
   const data = {
     _subject: `Анкета «Путь» — ${ROLE_NAME[role]}: ` + (role === "partner" ? val("org") : val("name")),
-    _template: "table",
-    _captcha: "false",
     "Роль": ROLE_NAME[role]
   };
   if (role === "partner") data["Организация"] = val("org");
@@ -816,7 +812,7 @@ function collect(){
     "Telegram": val("telegram"),
     "WhatsApp": val("whatsapp"),
     "Instagram": val("instagram"),
-    "email": val("email")
+    "email": val("email")   // поле «email» Formspree использует для кнопки «Ответить»
   });
 
   if (role === "artist"){
@@ -851,6 +847,9 @@ function collect(){
   }
   data["Комментарий"] = val("other");
   data["Язык анкеты"] = lang.toUpperCase();
+
+  // убираем пустые поля, чтобы письмо было короче
+  Object.keys(data).forEach(k => { if (data[k] === "") delete data[k]; });
   return data;
 }
 
@@ -858,6 +857,34 @@ function showDone(){
   $("form").style.display = "none";
   $("roleBox").hidden = true;
   show("done", true);
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// одна попытка отправки
+async function sendOnce(data){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000); // ждём не дольше 20 секунд
+  try{
+    const res = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(data),
+      signal: ctrl.signal
+    });
+    if (res.ok) return { ok: true };
+    const j = await res.json().catch(() => ({}));
+    const msg = (j.errors || []).map(e => e.message).join("; ") || j.error || "";
+    console.log("Formspree:", res.status, j);
+    // повторяем только при сбоях сервера и лимитах; ошибки в данных повторять бессмысленно
+    return { ok: false, retry: res.status >= 500 || res.status === 429,
+             info: "HTTP " + res.status + (msg ? ": " + msg : "") };
+  }catch(err){
+    console.log("Ошибка сети:", err);
+    return { ok: false, retry: true, info: err.name === "AbortError" ? "timeout" : "network" };
+  }finally{
+    clearTimeout(timer);
+  }
 }
 
 $("form").addEventListener("submit", async e => {
@@ -876,36 +903,30 @@ $("form").addEventListener("submit", async e => {
     return;
   }
 
-  // защита от спам-ботов
+  // защита от спам-ботов: настоящий человек это поле не видит
   if (document.querySelector('[name="_gotcha"]').value){ showDone(); return; }
 
   const data = collect();
-
   const btn = $("submitBtn"), label = btn.querySelector("span");
   btn.disabled = true; label.textContent = T[lang].sending;
-  show("sendErr", false); show("activateErr", false);
+  show("sendErr", false);
 
-  let result = "fail";
-  try{
-    const res = await fetch(FORM_ENDPOINT, {
-      method:"POST",
-      headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body: JSON.stringify(data)
-    });
-    const j = await res.json().catch(() => ({}));
-    if (res.ok && String(j.success) === "true") result = "ok";
-    else if (/activat/i.test(j.message || "")) result = "activate";
-    else console.log("FormSubmit:", res.status, j);
-  }catch(err){
-    console.log("Ошибка отправки:", err);
+  // до 3 попыток: сразу, через 2 с, через 4 с
+  const delays = [0, 2000, 4000];
+  let r;
+  for (let i = 0; i < delays.length; i++){
+    if (delays[i]){ label.textContent = T[lang].retrying; await sleep(delays[i]); }
+    r = await sendOnce(data);
+    if (r.ok || !r.retry) break;
   }
 
   btn.disabled = false; label.textContent = T[lang].submit;
-  if (result === "ok"){
+  if (r.ok){
     showDone();
     $("form-section").scrollIntoView({behavior:"smooth"});
   } else {
-    show(result === "activate" ? "activateErr" : "sendErr", true);
+    $("sendErr").textContent = T[lang].errSend + " [" + r.info + "]";
+    show("sendErr", true);
   }
 });
 
@@ -915,6 +936,7 @@ $("again").addEventListener("click", () => {
   tried = false;
   Object.keys(active).forEach(k => active[k] = false);
   paint();
+  show("sendErr", false);
   show("done", false);
   $("form").style.display = "";
   $("roleBox").hidden = false;
