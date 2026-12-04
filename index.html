@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Unbounded:wght@300;500&display=swap" rel="stylesheet">
 <style>
-  :root{--k:#0a0a0a;--w:#fff;--g:#8a8a8a;--l:#e8e8e8}
+  :root{--k:#0a0a0a;--w:#fff;--g:#8a8a8a;--l:#e8e8e8;--r:#d93025}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{background:var(--w);color:var(--k);font-family:Inter,system-ui,sans-serif;
@@ -99,7 +99,7 @@
 
   /* форма */
   .field{padding:28px 0;border-bottom:1px solid var(--l)}
-  .q{display:flex;align-items:center;gap:12px;font-weight:500;font-size:1rem}
+  .q{display:flex;align-items:center;gap:12px;font-weight:500;font-size:1rem;transition:color .2s}
   .num{font-size:.68rem;color:var(--g);letter-spacing:.1em;min-width:20px}
   i[data-i]{display:inline-flex;width:20px;height:20px;flex:0 0 20px}
   i[data-i] svg{width:100%;height:100%}
@@ -108,7 +108,7 @@
   .in{margin-left:32px}
   input[type=text],input[type=email],textarea{width:100%;border:none;border-bottom:1px solid #cfcfcf;
        background:transparent;padding:12px 0;font:300 1rem Inter,sans-serif;color:var(--k);
-       border-radius:0;transition:border-color .2s}
+       border-radius:0;transition:border-color .2s,box-shadow .2s}
   input::placeholder,textarea::placeholder{color:#b4b4b4}
   input:focus,textarea:focus{outline:none;border-bottom-color:var(--k)}
   textarea{min-height:90px;resize:vertical}
@@ -124,15 +124,23 @@
   .chips span:hover{border-color:var(--k)}
   .chips input:checked + span{background:var(--k);border-color:var(--k);color:var(--w)}
   .chips input:focus-visible + span{outline:2px solid var(--k);outline-offset:2px}
-  .err{display:none;color:var(--k);font-size:.8rem;margin:10px 0 0 32px;font-weight:500}
+  .err{display:none;color:var(--r);font-size:.8rem;margin:10px 0 0 32px;font-weight:500}
   .err::before{content:"— "}
+
+  /* красная подсветка незаполненных полей */
+  .field.invalid .q,.field.invalid .num{color:var(--r)}
+  input.bad,textarea.bad{border-bottom-color:var(--r);box-shadow:0 1px 0 var(--r)}
+  input.bad::placeholder,textarea.bad::placeholder{color:#e3a3a3}
+  .chips.bad span{border-color:var(--r)}
+  .row:has(input.bad) i[data-i]{color:var(--r)}
+
   .submit{width:100%;margin-top:40px;padding:20px;border:1px solid var(--k);background:var(--k);
        color:var(--w);font:500 .85rem Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;
        cursor:pointer;display:flex;justify-content:center;align-items:center;gap:12px;transition:.25s}
   .submit:hover{background:var(--w);color:var(--k)}
   .submit svg{width:16px;height:16px}
   .submit:disabled{opacity:.5;cursor:default}
-  .send-err{display:none;text-align:center;margin-top:14px;font-size:.88rem}
+  .send-err{display:none;text-align:center;margin-top:14px;font-size:.88rem;color:var(--r)}
   .hp{display:none}
 
   .done{display:none;text-align:center;padding:60px 0 40px}
@@ -150,8 +158,6 @@
 
   footer{padding:80px 0 40px;text-align:center;font-size:.68rem;letter-spacing:.24em;
          text-transform:uppercase;color:var(--g)}
-  footer .org{margin-bottom:12px}
-  footer .ig-link{text-transform:none;letter-spacing:.06em;font-size:.78rem}
 
   .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
   .reveal.on{opacity:1;transform:none}
@@ -290,7 +296,9 @@
       </div>
 
       <button class="submit" type="submit" id="submitBtn"><span data-t="submit"></span><i data-i="arrow"></i></button>
+      <p class="send-err" id="checkErr" data-t="errCheck"></p>
       <p class="send-err" id="sendErr" data-t="errSend"></p>
+      <p class="send-err" id="activateErr" data-t="errActivate"></p>
     </form>
 
     <div class="done" id="done">
@@ -315,8 +323,8 @@
 </div>
 
 <script>
-// ⬇️ ВСТАВЬТЕ СЮДА СВОЮ ССЫЛКУ ИЗ FORMSPREE
-const FORM_ENDPOINT = "https://formspree.io/f/xwlberoy";
+// Анкеты приходят на эту почту (через FormSubmit)
+const FORM_ENDPOINT = "https://formsubmit.co/ajax/sashaharshstuff@gmail.com";
 
 /* ---------- иконки ---------- */
 const ico = inner => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
@@ -374,10 +382,11 @@ const T = {
     submit:"Отправить", sending:"Отправляем…",
     errName:"Укажите имя", errContact:"Нужен хотя бы один контакт", errEmail:"Проверьте адрес почты",
     errChoose:"Выберите вариант",
+    errCheck:"Заполните поля, отмеченные красным",
     errSend:"Не получилось отправить. Попробуйте ещё раз или напишите мне в Instagram.",
+    errActivate:"Форма ещё не активирована. На почту организатора пришло письмо от FormSubmit — нужно нажать в нём «Activate Form» и отправить анкету снова.",
     doneTitle:"Спасибо", doneText:"Анкета получена. Я напишу вам, когда появятся новости о площадке и датах.",
     ask:"Есть вопросы? Пишите в Instagram",
-    organizer:"Организатор:",
     footer:"Путь · Дананг",
     mediumOpts:["Живопись","Графика и рисунок","Иллюстрация","Фотография","Цифровое искусство","Скульптура","Инсталляция","Керамика","Текстиль и вышивка","Коллаж","Смешанная техника","Печатная графика","Каллиграфия","Мозаика и витраж","Стрит-арт","Видеоарт","Анимация","Перформанс","Звуковое искусство","Световое искусство"],
     chaptersOpts:["Замысел","Целостность","Разлом","Одиночество","Поиск","Дно","Прозрение","Возвращение","Зеркало","Пока не знаю"],
@@ -421,10 +430,11 @@ const T = {
     submit:"Send", sending:"Sending…",
     errName:"Please enter your name", errContact:"Please add at least one contact", errEmail:"Please check your email address",
     errChoose:"Please choose an option",
+    errCheck:"Please fill in the fields marked in red",
     errSend:"Something went wrong. Please try again or message me on Instagram.",
+    errActivate:"The form isn't activated yet. The organizer has received an email from FormSubmit — click “Activate Form” in it and send the form again.",
     doneTitle:"Thank you", doneText:"Your answers are in. I'll get in touch once there's news about the venue and dates.",
     ask:"Questions? Message me on Instagram",
-    organizer:"Organizer:",
     footer:"The Way · Da Nang",
     mediumOpts:["Painting","Drawing & graphics","Illustration","Photography","Digital art","Sculpture","Installation","Ceramics","Textile & embroidery","Collage","Mixed media","Printmaking","Calligraphy","Mosaic & stained glass","Street art","Video art","Animation","Performance","Sound art","Light art"],
     chaptersOpts:["Purpose","Wholeness","Brokenness","Loneliness","Searching","Rock bottom","Awakening","Homecoming","Mirror","Not sure yet"],
@@ -517,25 +527,76 @@ const io = new IntersectionObserver(entries => entries.forEach(e => {
 }), {threshold: .08});
 document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
-/* ---------- отправка ---------- */
+/* ---------- проверка полей ---------- */
 const val = id => $(id).value.trim();
 const picked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
 const show = (id, on) => $(id).style.display = on ? "block" : "none";
 
-$("form").addEventListener("submit", async e => {
-  e.preventDefault();
+// какие поля подсвечивать красным при каждой ошибке
+const BAD = {
+  errName:    ["name"],
+  errContact: ["telegram", "whatsapp", "instagram", "email"],
+  errEmail:   ["email"],
+  errMedium:  ["medium", "mediumOther"],
+  errJoin:    ["join"]
+};
+// куда ставить курсор при ошибке (для кнопок-вариантов — только прокрутка)
+const FOCUS = { errName: "name", errContact: "telegram", errEmail: "email" };
 
+const active = {};   // какие ошибки сейчас показаны
+let tried = false;   // нажимали ли уже «Отправить»
+
+function validate(){
   const hasContact = ["telegram","whatsapp","instagram","email"].some(id => val(id));
-  const errors = {
+  return {
     errName: !val("name"),
     errContact: !hasContact,
     errEmail: !!val("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email")),
     errMedium: picked("medium").length === 0 && !val("mediumOther"),
     errJoin: picked("join").length === 0
   };
-  Object.entries(errors).forEach(([id, bad]) => show(id, bad));
+}
+
+function paint(){
+  const badIds = new Set();
+  document.querySelectorAll(".field.invalid").forEach(f => f.classList.remove("invalid"));
+  Object.keys(BAD).forEach(k => {
+    show(k, !!active[k]);
+    if (active[k]){
+      BAD[k].forEach(id => badIds.add(id));
+      $(k).closest(".field").classList.add("invalid");
+    }
+  });
+  Object.values(BAD).flat().forEach(id => $(id).classList.toggle("bad", badIds.has(id)));
+  show("checkErr", Object.values(active).some(Boolean));
+}
+
+// убираем красный, как только поле заполнили
+function recheck(){
+  if (!tried) return;
+  const now = validate();
+  Object.keys(now).forEach(k => { if (!now[k]) active[k] = false; });
+  paint();
+}
+$("form").addEventListener("input", recheck);
+$("form").addEventListener("change", recheck);
+
+/* ---------- отправка ---------- */
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  tried = true;
+
+  const errors = validate();
+  Object.assign(active, errors);
+  paint();
+
   const firstBad = Object.keys(errors).find(k => errors[k]);
-  if (firstBad){ $(firstBad).closest(".field").scrollIntoView({behavior:"smooth", block:"center"}); return; }
+  if (firstBad){
+    $(firstBad).closest(".field").scrollIntoView({behavior:"smooth", block:"center"});
+    const f = FOCUS[firstBad];
+    if (f) setTimeout(() => $(f).focus({preventScroll:true}), 500);
+    return;
+  }
 
   // защита от спам-ботов
   if (document.querySelector('[name="_gotcha"]').value){ $("form").style.display = "none"; show("done", true); return; }
@@ -545,6 +606,8 @@ $("form").addEventListener("submit", async e => {
 
   const data = {
     _subject: "Анкета «Путь»: " + val("name"),
+    _template: "table",
+    _captcha: "false",
     "Имя": val("name"),
     "Telegram": val("telegram"),
     "WhatsApp": val("whatsapp"),
@@ -561,20 +624,30 @@ $("form").addEventListener("submit", async e => {
   };
 
   const btn = $("submitBtn"), label = btn.querySelector("span");
-  btn.disabled = true; label.textContent = T[lang].sending; show("sendErr", false);
+  btn.disabled = true; label.textContent = T[lang].sending;
+  show("sendErr", false); show("activateErr", false);
 
+  let result = "fail";
   try{
     const res = await fetch(FORM_ENDPOINT, {
       method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
       body: JSON.stringify(data)
     });
-    if (!res.ok) throw new Error();
+    const j = await res.json().catch(() => ({}));
+    if (res.ok && String(j.success) === "true") result = "ok";
+    else if (/activat/i.test(j.message || "")) result = "activate";
+    else console.log("FormSubmit:", res.status, j);
+  }catch(err){
+    console.log("Ошибка отправки:", err);
+  }
+
+  if (result === "ok"){
     $("form").style.display = "none";
     show("done", true);
     $("form-section").scrollIntoView({behavior:"smooth"});
-  }catch{
-    show("sendErr", true);
+  } else {
+    show(result === "activate" ? "activateErr" : "sendErr", true);
     btn.disabled = false; label.textContent = T[lang].submit;
   }
 });
