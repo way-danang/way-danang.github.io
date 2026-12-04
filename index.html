@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Путь — выставка в Дананге</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -28 120 120' fill='none' stroke='black' stroke-width='6' stroke-linecap='round'%3E%3Ccircle cx='10' cy='14' r='5'/%3E%3Cpath d='M15 14C24 14 30 20 34 28M38 36C46 52 54 56 62 56C76 56 92 40 106 16'/%3E%3Ccircle cx='108.5' cy='12' r='5' fill='black'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Unbounded:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  :root{--k:#0a0a0a;--w:#fff;--g:#8a8a8a;--l:#e8e8e8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--w);color:var(--k);font-family:Inter,system-ui,sans-serif;
+       font-weight:400;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:680px;margin:0 auto;padding:0 22px}
+
+  /* язык */
+  .lang{position:fixed;top:18px;right:18px;z-index:10;display:flex;background:var(--w);
+        border:1px solid var(--k)}
+  .lang button{border:none;background:none;color:var(--k);padding:6px 12px;cursor:pointer;
+        font:500 .72rem Inter,sans-serif;letter-spacing:.12em}
+  .lang button.active{background:var(--k);color:var(--w)}
+
+  /* hero */
+  .hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;
+        align-items:center;text-align:center;padding:80px 0 40px}
+  .mark{width:min(300px,68vw);height:auto;color:var(--k)}
+  .mark .draw{stroke-dasharray:1;stroke-dashoffset:1}
+  .mark .d1{animation:draw .5s ease-out .5s forwards}
+  .mark .d2{animation:draw 1.5s cubic-bezier(.6,0,.3,1) 1.05s forwards}
+  .mark .s1{opacity:0;animation:fade .5s ease .1s forwards}
+  .mark .s2{opacity:0;transform-origin:108.5px 12px;animation:pop .5s ease 2.45s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fade{to{opacity:1}}
+  @keyframes pop{0%{opacity:0;transform:scale(0)}70%{transform:scale(1.3)}100%{opacity:1;transform:scale(1)}}
+  h1{font-family:Unbounded,sans-serif;font-weight:500;font-size:clamp(2.6rem,11vw,4.6rem);
+     letter-spacing:.22em;margin:44px 0 0 .22em;text-transform:uppercase;line-height:1}
+  .sub{margin-top:18px;font-size:.75rem;letter-spacing:.24em;text-transform:uppercase;color:var(--g)}
+  .cta{display:inline-flex;align-items:center;gap:10px;margin-top:48px;padding:16px 30px;
+       border:1px solid var(--k);background:var(--k);color:var(--w);text-decoration:none;font-size:.82rem;
+       letter-spacing:.16em;text-transform:uppercase;transition:.25s}
+  .cta:hover{background:var(--w);color:var(--k)}
+  .cta svg{width:14px;height:14px}
+
+  /* секции */
+  section{padding:70px 0 20px}
+  .label{display:flex;align-items:center;gap:14px;font-size:.7rem;letter-spacing:.24em;
+         text-transform:uppercase;color:var(--g);margin-bottom:34px}
+  .label::after{content:"";flex:1;height:1px;background:var(--l)}
+  .big{font-family:Unbounded,sans-serif;font-weight:300;font-size:clamp(1.4rem,5vw,1.9rem);
+       line-height:1.3;margin-bottom:28px}
+  .text p{margin-bottom:16px;font-weight:300;font-size:1.02rem}
+
+  /* 9 глав: описание сверху, сетка снизу */
+  .chap{margin-top:44px}
+  .steps-hint{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin-bottom:14px}
+  .detail{border:1px solid var(--k);padding:18px 20px 22px}
+  .d-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .d-num{font-size:.7rem;letter-spacing:.2em;color:var(--g)}
+  .d-nav{display:flex;gap:6px}
+  .d-nav button{width:36px;height:36px;border:1px solid var(--k);background:var(--w);color:var(--k);
+        cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .d-nav button:hover{background:var(--k);color:var(--w)}
+  .d-nav svg{width:16px;height:16px}
+  .d-stack{display:grid}
+  .d-item{grid-area:1/1;display:flex;gap:16px;align-items:flex-start;
+          visibility:hidden;opacity:0;transform:translateY(6px);
+          transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s}
+  .d-item.on{visibility:visible;opacity:1;transform:none;transition:opacity .35s ease,transform .35s ease}
+  .d-icon{flex:0 0 38px;width:38px;height:38px}
+  .d-icon svg{width:100%;height:100%}
+  .d-name{font-family:Unbounded,sans-serif;font-weight:300;font-size:1.3rem;line-height:1.2;margin-bottom:8px}
+  .d-text{font-weight:300;font-size:.96rem}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);border-left:1px solid var(--k)}
+  .step{height:68px;border:none;border-right:1px solid var(--k);border-bottom:1px solid var(--k);
+        background:var(--w);color:var(--k);font:inherit;text-align:left;cursor:pointer;
+        padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;transition:.25s}
+  @media (hover:hover){ .step:hover{background:#f2f2f2} }
+  .step.active{background:var(--k);color:var(--w)}
+  .step:focus-visible{outline:2px solid var(--k);outline-offset:-5px}
+  .step.active:focus-visible{outline-color:var(--w)}
+  .step .top{display:flex;justify-content:space-between;align-items:center}
+  .step .n{font-size:.62rem;letter-spacing:.15em;color:var(--g)}
+  .step.active .n{color:#bdbdbd}
+  .step svg{width:18px;height:18px}
+  .step .name{font-size:clamp(.66rem,2.8vw,.84rem);letter-spacing:.03em;line-height:1.2}
+
+  .status{font-size:.82rem;color:var(--g);text-align:center;margin-top:24px}
+
+  /* заголовок анкеты */
+  .form-title{font-family:Unbounded,sans-serif;font-weight:500;font-size:clamp(2rem,8vw,3rem);
+       line-height:1.1;margin-bottom:16px}
+  .form-sub{display:flex;align-items:center;gap:10px;font-size:1.15rem;margin-bottom:10px}
+  .form-sub b{font-weight:600}
+  .form-sub i[data-i]{width:24px;height:24px;flex-basis:24px}
+
+  /* форма */
+  .field{padding:28px 0;border-bottom:1px solid var(--l)}
+  .q{display:flex;align-items:center;gap:12px;font-weight:500;font-size:1rem}
+  .num{font-size:.68rem;color:var(--g);letter-spacing:.1em;min-width:20px}
+  i[data-i]{display:inline-flex;width:20px;height:20px;flex:0 0 20px}
+  i[data-i] svg{width:100%;height:100%}
+  .hint{font-size:.82rem;color:var(--g);margin:6px 0 0 32px}
+  .note{font-size:.82rem;color:var(--g);margin:12px 0 0 32px}
+  .in{margin-left:32px}
+  input[type=text],input[type=email],textarea{width:100%;border:none;border-bottom:1px solid #cfcfcf;
+       background:transparent;padding:12px 0;font:300 1rem Inter,sans-serif;color:var(--k);
+       border-radius:0;transition:border-color .2s}
+  input::placeholder,textarea::placeholder{color:#b4b4b4}
+  input:focus,textarea:focus{outline:none;border-bottom-color:var(--k)}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:flex;align-items:center;gap:14px;margin-top:6px}
+  .row i[data-i]{color:var(--g);width:18px;height:18px;flex-basis:18px}
+  .row:focus-within i[data-i]{color:var(--k)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chips label{position:relative}
+  .chips input{position:absolute;opacity:0;pointer-events:none}
+  .chips span{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;
+       border:1px solid #cfcfcf;cursor:pointer;font-size:.88rem;user-select:none;transition:.2s}
+  .chips span svg{width:16px;height:16px}
+  .chips span:hover{border-color:var(--k)}
+  .chips input:checked + span{background:var(--k);border-color:var(--k);color:var(--w)}
+  .chips input:focus-visible + span{outline:2px solid var(--k);outline-offset:2px}
+  .err{display:none;color:var(--k);font-size:.8rem;margin:10px 0 0 32px;font-weight:500}
+  .err::before{content:"— "}
+  .submit{width:100%;margin-top:40px;padding:20px;border:1px solid var(--k);background:var(--k);
+       color:var(--w);font:500 .85rem Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;
+       cursor:pointer;display:flex;justify-content:center;align-items:center;gap:12px;transition:.25s}
+  .submit:hover{background:var(--w);color:var(--k)}
+  .submit svg{width:16px;height:16px}
+  .submit:disabled{opacity:.5;cursor:default}
+  .send-err{display:none;text-align:center;margin-top:14px;font-size:.88rem}
+  .hp{display:none}
+
+  .done{display:none;text-align:center;padding:60px 0 40px}
+  .done svg{width:140px;margin-bottom:32px}
+  .done h2{font-family:Unbounded,sans-serif;font-weight:300;font-size:2rem;margin-bottom:12px}
+  .done p{color:var(--g);font-weight:300}
+
+  /* контакт организатора */
+  .ask{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;
+       margin-top:28px;font-size:.88rem;color:var(--g);text-align:center}
+  .ask i[data-i]{width:18px;height:18px;flex-basis:18px;color:var(--k)}
+  .ig-link{color:var(--k);text-decoration:none;border-bottom:1px solid var(--k);
+       padding-bottom:1px;transition:opacity .2s}
+  .ig-link:hover{opacity:.55}
+
+  footer{padding:80px 0 40px;text-align:center;font-size:.68rem;letter-spacing:.24em;
+         text-transform:uppercase;color:var(--g)}
+  footer .org{margin-bottom:12px}
+  footer .ig-link{text-transform:none;letter-spacing:.06em;font-size:.78rem}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.on{opacity:1;transform:none}
+  @media (max-width:420px){
+    .detail{padding:16px 16px 20px}
+    .d-icon{flex-basis:30px;width:30px;height:30px}
+    .d-name{font-size:1.15rem}
+    .d-text{font-size:.92rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .mark .draw{stroke-dashoffset:0}.mark *{animation:none!important;opacity:1!important}
+    .reveal{opacity:1;transform:none;transition:none}
+    .d-item{transition:none!important;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="lang">
+  <button type="button" data-lang="ru" class="active">RU</button>
+  <button type="button" data-lang="en">EN</button>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <svg class="mark" viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+      <circle class="s1" cx="10" cy="14" r="4"/>
+      <path class="draw d1" pathLength="1" d="M14 14C24 14 30 20 34 28"/>
+      <path class="draw d2" pathLength="1" d="M38 36C46 52 54 56 62 56C76 56 92 40 106 16"/>
+      <circle class="s2" cx="108.5" cy="12" r="4" fill="currentColor"/>
+    </svg>
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="subtitle"></p>
+    <a href="#form-section" class="cta"><span data-t="cta"></span><i data-i="down"></i></a>
+  </div>
+
+  <!-- КОНЦЕПЦИЯ -->
+  <section class="reveal">
+    <div class="label"><span>01</span><span data-t="aboutLabel"></span></div>
+    <p class="big" data-t="aboutBig"></p>
+    <div class="text">
+      <p data-t="about1"></p>
+      <p data-t="about2"></p>
+      <p data-t="about3"></p>
+    </div>
+
+    <div class="chap">
+      <p class="steps-hint" data-t="stepsHint"></p>
+
+      <!-- описание главы — СВЕРХУ -->
+      <div class="detail">
+        <div class="d-top">
+          <span class="d-num" id="dNum"></span>
+          <div class="d-nav">
+            <button type="button" id="prev" aria-label="Назад"><i data-i="left"></i></button>
+            <button type="button" id="next" aria-label="Вперёд"><i data-i="arrow"></i></button>
+          </div>
+        </div>
+        <div class="d-stack" id="dStack"></div>
+      </div>
+
+      <!-- сетка глав — СНИЗУ -->
+      <div class="steps" id="steps"></div>
+    </div>
+
+    <p class="status" data-t="status"></p>
+  </section>
+
+  <!-- АНКЕТА -->
+  <section id="form-section" class="reveal">
+    <div class="label"><span>02</span><span data-t="formLabel"></span></div>
+    <h2 class="form-title" data-t="formTitle"></h2>
+    <p class="form-sub"><i data-i="clock"></i><b data-t="formTime"></b></p>
+
+    <form id="form" novalidate>
+      <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off">
+
+      <div class="field">
+        <div class="q"><span class="num">01</span><label for="name" data-t="name"></label></div>
+        <div class="in"><input type="text" id="name" data-ph="namePh"></div>
+        <div class="err" id="errName" data-t="errName"></div>
+      </div>
+
+      <div class="field">
+        <div class="q"><span class="num">02</span><span data-t="contacts"></span></div>
+        <p class="hint" data-t="contactsHint"></p>
+        <div class="in">
+          <div class="row"><i data-i="tg"></i><input type="text" id="telegram" placeholder="Telegram — @username"></div>
+          <div class="row"><i data-i="wa"></i><input type="text" id="whatsapp" data-ph="waPh"></div>
+          <div class="row"><i data-i="ig"></i><input type="text" id="instagram" placeholder="Instagram — @username"></div>
+          <div class="row"><i data-i="mail"></i><input type="email" id="email" placeholder="Email — name@mail.com"></div>
+        </div>
+        <div class="err" id="errContact" data-t="errContact"></div>
+        <div class="err" id="errEmail" data-t="errEmail"></div>
+      </div>
+
+      <div class="field">
+        <div class="q"><span class="num">03</span><label for="portfolio" data-t="portfolio"></label></div>
+        <p class="hint" data-t="portfolioHint"></p>
+        <div class="in"><input type="text" id="portfolio" placeholder="https://"></div>
+      </div>
+
+      <div class="field">
+        <div class="q"><span class="num">04</span><span data-t="medium"></span></div>
+        <p class="hint" data-t="chaptersHint"></p>
+        <div class="in chips" id="medium"></div>
+        <div class="in" style="margin-top:10px"><input type="text" id="mediumOther" data-ph="mediumOtherPh"></div>
+        <div class="err" id="errMedium" data-t="errChoose"></div>
+      </div>
+
+      <div class="field">
+        <div class="q"><span class="num">05</span><span data-t="chapters"></span></div>
+        <p class="hint" data-t="chaptersHint"></p>
+        <div class="in chips" id="chapters"></div>
+      </div>
+
+      <div class="field">
+        <div class="q"><span class="num">06</span><span data-t="work"></span></div>
+        <div class="in chips" id="work"></div>
+      </div>
+
+      <div class="field">
+        <div class="q"><span class="num">07</span><span data-t="join"></span></div>
+        <p class="hint" data-t="chaptersHint"></p>
+        <div class="in chips" id="join"></div>
+        <div class="err" id="errJoin" data-t="errChoose"></div>
+        <div class="in" style="margin-top:10px"><input type="text" id="city" data-ph="cityPh"></div>
+        <p class="note" data-t="onlineNote"></p>
+      </div>
+
+      <div class="field">
+        <div class="q"><span class="num">08</span><label for="other" data-t="other"></label></div>
+        <div class="in"><textarea id="other" data-ph="otherPh"></textarea></div>
+      </div>
+
+      <button class="submit" type="submit" id="submitBtn"><span data-t="submit"></span><i data-i="arrow"></i></button>
+      <p class="send-err" id="sendErr" data-t="errSend"></p>
+    </form>
+
+    <div class="done" id="done">
+      <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <circle cx="10" cy="14" r="4"/>
+        <path d="M14 14C24 14 30 20 34 28M38 36C46 52 54 56 62 56C76 56 92 40 106 16"/>
+        <circle cx="108.5" cy="12" r="4" fill="currentColor"/>
+      </svg>
+      <h2 data-t="doneTitle"></h2>
+      <p data-t="doneText"></p>
+    </div>
+
+    <!-- вопросы организатору -->
+    <p class="ask">
+      <i data-i="ig"></i>
+      <span data-t="ask"></span>
+      <a class="ig-link" href="https://instagram.com/sasha.harshstuff" target="_blank" rel="noopener">@sasha.harshstuff</a>
+    </p>
+  </section>
+
+<footer data-t="footer"></footer>
+</div>
+
+<script>
+// ⬇️ ВСТАВЬТЕ СЮДА СВОЮ ССЫЛКУ ИЗ FORMSPREE
+const FORM_ENDPOINT = "https://formspree.io/f/ВАШ_КОД";
+
+/* ---------- иконки ---------- */
+const ico = inner => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+
+const I = {
+  tg:   '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4-4"/>',
+  wa:   '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  ig:   '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>',
+  mail: '<rect x="3" y="5" width="18" height="14"/><path d="m3 6 9 7 9-7"/>',
+  down: '<path d="M12 4v16"/><path d="m6 14 6 6 6-6"/>',
+  arrow:'<path d="M4 12h16"/><path d="m14 6 6 6-6 6"/>',
+  left: '<path d="M20 12H4"/><path d="m10 6-6 6 6 6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+
+// иконки девяти глав (+ «пока не знаю»)
+const CH = [
+  '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',          // Замысел
+  '<circle cx="12" cy="12" r="8" fill="currentColor"/>',                                           // Целостность
+  '<path d="M10 3a8 8 0 0 0 0 16z"/><path d="M14 5a8 8 0 0 1 0 16z"/>',                            // Разлом
+  '<path d="M2 18h20"/><circle cx="17" cy="10" r="2"/>',                                           // Одиночество
+  '<circle cx="12" cy="12" r="8" stroke-dasharray="1.5 3"/>',                                      // Поиск
+  '<path d="M12 3v11"/><path d="m8 10 4 4 4-4"/><path d="M4 20h16"/>',                             // Дно
+  '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>', // Прозрение
+  '<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/>',                                        // Возвращение
+  '<path d="M12 2v20"/><path d="M10 6a6 6 0 0 0 0 12z" fill="currentColor"/><path d="M14 6a6 6 0 0 1 0 12z"/>', // Зеркало
+  '<circle cx="6" cy="12" r=".8" fill="currentColor"/><circle cx="12" cy="12" r=".8" fill="currentColor"/><circle cx="18" cy="12" r=".8" fill="currentColor"/>' // Пока не знаю
+];
+
+/* ---------- тексты ---------- */
+const T = {
+  ru:{
+    title:"Путь", subtitle:"Выставка в девяти главах · Дананг", cta:"Принять участие",
+    aboutLabel:"О выставке",
+    aboutBig:"История одного пути — от замысла до возвращения домой.",
+    about1:"Девять глав выставки повторяют путь, знакомый многим: целостность, затем разлом, одиночество, поиск, дно — и прозрение, после которого всё меняется. Последняя глава, «Зеркало», обращена к зрителю: где на этом пути сейчас вы?",
+    about2:"Выставка пройдёт в Дананге, а участвовать можно из любой точки мира. Живёте здесь — приносите работу сами. Хотите приехать — будем рады видеть вас на открытии. Далеко — пришлите работу онлайн: мы напечатаем её здесь и включим в экспозицию.",
+    about3:"Подойдёт любой вид искусства и любой опыт. Каждый выбирает главу, которая ему ближе, и рассказывает её своим языком — готовой работой или новой.",
+    stepsHint:"Нажмите на главу, чтобы узнать её смысл",
+    status:"Площадки и дат пока нет — сейчас мы собираем художников.",
+    formLabel:"Участие",
+    formTitle:"Анкета участника", formTime:"2 минуты",
+    name:"Имя *", namePh:"Как к вам обращаться",
+    contacts:"Контакты *", contactsHint:"Хотя бы один — как вам удобнее",
+    waPh:"WhatsApp — +код страны …",
+    portfolio:"Портфолио или ссылки (при наличии)", portfolioHint:"Сайт, Behance, Google Drive — если работ нет в Instagram",
+    medium:"В чём вы работаете? *",
+    mediumOtherPh:"Другое — напишите, если вашего вида нет в списке",
+    chapters:"Какие главы вам ближе?", chaptersHint:"Можно выбрать несколько",
+    work:"Готовая работа или новая?",
+    join:"Как вы будете участвовать? *",
+    cityPh:"Город и страна, если вы не в Дананге",
+    onlineNote:"Для онлайн-участия понадобится файл в высоком разрешении — мы напишем, как его передать. Скульптуру, инсталляцию и другие объёмные работы обсудим отдельно.",
+    other:"Что-то ещё?", otherPh:"Идеи, вопросы, знакомые площадки, желание помочь с организацией",
+    submit:"Отправить", sending:"Отправляем…",
+    errName:"Укажите имя", errContact:"Нужен хотя бы один контакт", errEmail:"Проверьте адрес почты",
+    errChoose:"Выберите вариант",
+    errSend:"Не получилось отправить. Попробуйте ещё раз или напишите мне в Instagram.",
+    doneTitle:"Спасибо", doneText:"Анкета получена. Я напишу вам, когда появятся новости о площадке и датах.",
+    ask:"Есть вопросы? Пишите в Instagram",
+    organizer:"Организатор:",
+    footer:"Путь · Дананг",
+    mediumOpts:["Живопись","Графика и рисунок","Иллюстрация","Фотография","Цифровое искусство","Скульптура","Инсталляция","Керамика","Текстиль и вышивка","Коллаж","Смешанная техника","Печатная графика","Каллиграфия","Мозаика и витраж","Стрит-арт","Видеоарт","Анимация","Перформанс","Звуковое искусство","Световое искусство"],
+    chaptersOpts:["Замысел","Целостность","Разлом","Одиночество","Поиск","Дно","Прозрение","Возвращение","Зеркало","Пока не знаю"],
+    meanings:[
+      "Всё начинается не с первого шага, а раньше — с замысла. Человек задуман не случайно: у его жизни есть исток, смысл и цель ещё до того, как он о них узнает.",
+      "Состояние, когда всё на своих местах: мир с собой, с другими и с тем, что больше нас. Полнота, о которой человек потом тоскует всю жизнь — даже если не помнит её.",
+      "Момент, когда что-то ломается: выбор, потеря, предательство, травма. Целое распадается на части, и прежний мир уже не вернуть.",
+      "Жизнь после разлома. Стена между собой и другими, чувство, что тебя никто не видит по-настоящему. Можно быть среди людей — и всё равно оставаться одному.",
+      "Попытки заполнить пустоту: успех, отношения, удовольствия, идеи, бегство. Каждая дорога обещает целостность, но ни одна не даёт её до конца.",
+      "Точка, где заканчиваются силы, оправдания и иллюзии. Самое тёмное место пути — и место, откуда впервые можно поднять глаза вверх.",
+      "Момент, когда открываются глаза. Человек видит, что его жизнь имеет смысл и что он любим — не потому что заслужил, а потому что так было задумано. Поворот, после которого путь меняет направление.",
+      "Дорога домой — не к прежнему себе, а к тому, кем ты был задуман. Разлом не исчезает, но становится частью истории. Целостность обретена заново.",
+      "Глава без готового ответа. Зритель видит в ней себя и свой путь: где на этой линии сейчас я?"
+    ],
+    workOpts:["Готовая","Новая","Пока не знаю"],
+    joinOpts:["Я в Дананге","Приеду на выставку","Пришлю работу онлайн"]
+  },
+  en:{
+    title:"The Way", subtitle:"An exhibition in nine chapters · Da Nang", cta:"Take part",
+    aboutLabel:"About",
+    aboutBig:"The story of one journey — from purpose to homecoming.",
+    about1:"The nine chapters follow a path many of us know: wholeness, then brokenness, loneliness, searching, rock bottom — and an awakening after which everything changes. The last chapter, “Mirror”, turns to the viewer: where are you on this path?",
+    about2:"The exhibition takes place in Da Nang, but you can take part from anywhere in the world. Live here? Bring your work in person. Want to travel? We'd love to see you at the opening. Far away? Send your work online — we'll print it here and include it in the show.",
+    about3:"Any art form, any level of experience. Each artist picks the chapter closest to them and tells it in their own language — with an existing piece or a new one.",
+    stepsHint:"Tap a chapter to see what it means",
+    status:"No venue or dates yet — we're gathering artists first.",
+    formLabel:"Take part",
+    formTitle:"Artist form", formTime:"2 minutes",
+    name:"Name *", namePh:"What should we call you?",
+    contacts:"Contacts *", contactsHint:"At least one — whatever suits you",
+    waPh:"WhatsApp — +country code …",
+    portfolio:"Portfolio or links (if you have any)", portfolioHint:"Website, Behance, Google Drive — if your work isn't on Instagram",
+    medium:"What do you work in? *",
+    mediumOtherPh:"Other — tell us if yours isn't listed",
+    chapters:"Which chapters speak to you?", chaptersHint:"Pick as many as you like",
+    work:"Existing work or a new piece?",
+    join:"How will you take part? *",
+    cityPh:"City and country, if you're not in Da Nang",
+    onlineNote:"To take part online, we'll need a high-resolution file — we'll tell you how to send it. Sculpture, installation and other 3D work we'll discuss individually.",
+    other:"Anything else?", otherPh:"Ideas, questions, venue contacts, or if you'd like to help organise",
+    submit:"Send", sending:"Sending…",
+    errName:"Please enter your name", errContact:"Please add at least one contact", errEmail:"Please check your email address",
+    errChoose:"Please choose an option",
+    errSend:"Something went wrong. Please try again or message me on Instagram.",
+    doneTitle:"Thank you", doneText:"Your answers are in. I'll get in touch once there's news about the venue and dates.",
+    ask:"Questions? Message me on Instagram",
+    organizer:"Organizer:",
+    footer:"The Way · Da Nang",
+    mediumOpts:["Painting","Drawing & graphics","Illustration","Photography","Digital art","Sculpture","Installation","Ceramics","Textile & embroidery","Collage","Mixed media","Printmaking","Calligraphy","Mosaic & stained glass","Street art","Video art","Animation","Performance","Sound art","Light art"],
+    chaptersOpts:["Purpose","Wholeness","Brokenness","Loneliness","Searching","Rock bottom","Awakening","Homecoming","Mirror","Not sure yet"],
+    meanings:[
+      "It all begins before the first step — with a purpose. No one is an accident: every life has a source, a meaning and a direction long before we discover them.",
+      "A state where everything is in its place: at peace with ourselves, with others, and with something greater than us. A fullness we long for all our lives — even if we don't remember it.",
+      "The moment something breaks: a choice, a loss, a betrayal, a wound. The whole falls apart, and the old world can't be restored.",
+      "Life after the break. A wall between us and others, the feeling that no one truly sees us. You can be surrounded by people and still be alone.",
+      "Trying to fill the emptiness: success, relationships, pleasure, ideas, escape. Every road promises wholeness, but none of them fully delivers.",
+      "The point where strength, excuses and illusions run out. The darkest place on the path — and the place where, for the first time, you can look up.",
+      "The moment your eyes open. You see that your life has meaning and that you are loved — not because you earned it, but because it was always meant to be. The turning point where the path changes direction.",
+      "The road home — not back to who you were, but to who you were meant to be. The break doesn't disappear; it becomes part of the story. Wholeness is found again.",
+      "A chapter without a ready answer. Viewers see themselves and their own path in it: where am I on this line right now?"
+    ],
+    workOpts:["Existing","New","Not sure yet"],
+    joinOpts:["I'm in Da Nang","I'll travel to the show","I'll send my work online"]
+  }
+};
+
+/* ---------- отрисовка ---------- */
+let lang = "ru";
+let current = 0;
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+
+document.querySelectorAll("[data-i]").forEach(el => el.innerHTML = ico(I[el.dataset.i]));
+
+function buildChips(containerId, key, type, icons){
+  const box = $(containerId);
+  const checked = [...box.querySelectorAll("input")].map(i => i.checked);
+  box.innerHTML = "";
+  T[lang][key].forEach((label, i) => {
+    const value = T.ru[key][i] + " / " + T.en[key][i];
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="${type}" name="${containerId}" value="${value}"><span>${icons ? ico(icons[i]) : ""}${label}</span>`;
+    if (checked[i]) l.querySelector("input").checked = true;
+    box.appendChild(l);
+  });
+}
+
+function buildChaptersBlock(){
+  const names = T[lang].chaptersOpts.slice(0, 9);
+  $("steps").innerHTML = names.map((n, i) =>
+    `<button type="button" class="step" data-step="${i}"><span class="top"><span class="n">${pad(i + 1)}</span>${ico(CH[i])}</span><span class="name">${n}</span></button>`
+  ).join("");
+  $("dStack").innerHTML = names.map((n, i) =>
+    `<div class="d-item" data-d="${i}"><div class="d-icon">${ico(CH[i])}</div><div><h3 class="d-name">${n}</h3><p class="d-text">${T[lang].meanings[i]}</p></div></div>`
+  ).join("");
+}
+
+function showDetail(){
+  $("dNum").textContent = `${pad(current + 1)} / 09`;
+  document.querySelectorAll(".d-item").forEach((d, i) => d.classList.toggle("on", i === current));
+  document.querySelectorAll(".step").forEach((s, i) => {
+    s.classList.toggle("active", i === current);
+    s.setAttribute("aria-pressed", i === current);
+  });
+}
+
+$("steps").addEventListener("click", e => {
+  const s = e.target.closest(".step");
+  if (!s) return;
+  current = +s.dataset.step;
+  showDetail();
+});
+$("prev").addEventListener("click", () => { current = (current + 8) % 9; showDetail(); });
+$("next").addEventListener("click", () => { current = (current + 1) % 9; showDetail(); });
+
+function render(){
+  document.documentElement.lang = lang;
+  document.title = lang === "ru" ? "Путь — выставка в Дананге" : "The Way — exhibition in Da Nang";
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = T[lang][el.dataset.t]);
+  document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = T[lang][el.dataset.ph]);
+  buildChaptersBlock();
+  showDetail();
+  buildChips("medium", "mediumOpts", "checkbox");
+  buildChips("chapters", "chaptersOpts", "checkbox", CH);
+  buildChips("work", "workOpts", "radio");
+  buildChips("join", "joinOpts", "checkbox");
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+}
+
+document.querySelectorAll(".lang button").forEach(b =>
+  b.addEventListener("click", () => { lang = b.dataset.lang; render(); })
+);
+
+// плавное появление секций
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting){ e.target.classList.add("on"); io.unobserve(e.target); }
+}), {threshold: .08});
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* ---------- отправка ---------- */
+const val = id => $(id).value.trim();
+const picked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
+const show = (id, on) => $(id).style.display = on ? "block" : "none";
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const hasContact = ["telegram","whatsapp","instagram","email"].some(id => val(id));
+  const errors = {
+    errName: !val("name"),
+    errContact: !hasContact,
+    errEmail: !!val("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email")),
+    errMedium: picked("medium").length === 0 && !val("mediumOther"),
+    errJoin: picked("join").length === 0
+  };
+  Object.entries(errors).forEach(([id, bad]) => show(id, bad));
+  const firstBad = Object.keys(errors).find(k => errors[k]);
+  if (firstBad){ $(firstBad).closest(".field").scrollIntoView({behavior:"smooth", block:"center"}); return; }
+
+  // защита от спам-ботов
+  if (document.querySelector('[name="_gotcha"]').value){ $("form").style.display = "none"; show("done", true); return; }
+
+  const media = picked("medium");
+  if (val("mediumOther")) media.push("Другое: " + val("mediumOther"));
+
+  const data = {
+    _subject: "Анкета «Путь»: " + val("name"),
+    "Имя": val("name"),
+    "Telegram": val("telegram"),
+    "WhatsApp": val("whatsapp"),
+    "Instagram": val("instagram"),
+    "email": val("email"),
+    "Портфолио": val("portfolio"),
+    "Вид искусства": media.join(", "),
+    "Главы": picked("chapters").join(", "),
+    "Работа": picked("work").join(""),
+    "Участие": picked("join").join(", "),
+    "Город / страна": val("city"),
+    "Комментарий": val("other"),
+    "Язык анкеты": lang.toUpperCase()
+  };
+
+  const btn = $("submitBtn"), label = btn.querySelector("span");
+  btn.disabled = true; label.textContent = T[lang].sending; show("sendErr", false);
+
+  try{
+    const res = await fetch(FORM_ENDPOINT, {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error();
+    $("form").style.display = "none";
+    show("done", true);
+    $("form-section").scrollIntoView({behavior:"smooth"});
+  }catch{
+    show("sendErr", true);
+    btn.disabled = false; label.textContent = T[lang].submit;
+  }
+});
+
+render();
+</script>
+</body>
+</html>
